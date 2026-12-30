@@ -383,11 +383,11 @@ button:active{opacity:.75}
 <input type="file" id="pic" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
 <div id="splash" aria-hidden="true"><div class="spl-g"></div><div class="spl-c"><svg viewBox="15 15 70 70"><g class="spl-p"><circle cx="50" cy="50" r="35" fill="#fff"/><g class="spl-q"><path d="M50 50V22A28 28 0 0 1 50 78Z" fill="#5bb56a"/></g><g class="spl-q"><path d="M50 50V78A28 28 0 0 1 22 50Z" fill="#4f86c6"/></g><g class="spl-q"><path d="M50 50H22A28 28 0 0 1 50 22Z" fill="#f2c14e"/></g><path d="M50 21v58M21 50h29" stroke="#fff" stroke-width="3"/></g></svg><b>Wochenteller</b></div></div>
 <script>
-(()=>{const s=document.getElementById('splash'),K='wt-gesehen',now=Date.now();
- const seen=()=>{try{localStorage.setItem(K,Date.now())}catch(e){}};addEventListener('pagehide',seen);document.addEventListener('visibilitychange',()=>{if(document.hidden)seen()});
- let last=0;try{last=+localStorage.getItem(K)||0}catch(e){}
- if(now-last<6e5||!s.animate){s.remove();return}
- const $$=q=>[...s.querySelectorAll(q)],pl=$$('svg')[0],b=$$('b')[0],bg=$$('.spl-g')[0],done=()=>s.remove();setTimeout(done,3000);
+(()=>{const tpl=document.getElementById('splash').cloneNode(true);let away=0;
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}
+  if(away&&Date.now()-away>6e4&&!document.getElementById('splash')&&!document.querySelector('#cook.on')&&!document.body.classList.contains('open')&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){const n=tpl.cloneNode(true);document.body.append(n);play(n)}});
+ function play(s){const done=()=>s.remove();if(!s.animate){done();return}
+ const $$=q=>[...s.querySelectorAll(q)],pl=$$('svg')[0],b=$$('b')[0],bg=$$('.spl-g')[0];setTimeout(done,3000);
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){s.animate([{opacity:1},{opacity:0}],{delay:500,duration:200,fill:'forwards'}).onfinish=done;return}
  pl.animate([{transform:'translateY(-46px) scale(.7) rotate(-9deg)',opacity:0,easing:'cubic-bezier(.3,0,.3,1)'},{transform:'translateY(5px) scale(1.04) rotate(3deg)',opacity:1,offset:.6},{transform:'translateY(-1px) scale(.99) rotate(-1.2deg)',offset:.82},{transform:'none',opacity:1}],{duration:460,fill:'both'});
  [[48,0],[-34,34],[-34,-34]].forEach(([x,y],i)=>$$('.spl-q')[i].animate([{transform:`translate(${x}px,${y}px)`,opacity:0},{opacity:1,offset:.35},{transform:'none',opacity:1}],{delay:230+i*110,duration:340,easing:'cubic-bezier(.2,.9,.3,1.08)',fill:'both'}));
@@ -397,7 +397,8 @@ button:active{opacity:.75}
   if(!t){s.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=done;return}
   const r=t.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   pl.animate([{transform:'none'},{transform:`translate(${cx-p.left-p.width/2}px,${cy-p.top-p.height/2}px) scale(${r.width*.7/p.width})`}],o);
-  bg.animate([{clipPath:`circle(${Math.hypot(innerWidth,innerHeight)}px at ${cx}px ${cy}px)`},{clipPath:`circle(${r.width*.45}px at ${cx}px ${cy}px)`}],o).onfinish=done},950)})();
+  bg.animate([{clipPath:`circle(${Math.hypot(innerWidth,innerHeight)}px at ${cx}px ${cy}px)`},{clipPath:`circle(${r.width*.45}px at ${cx}px ${cy}px)`}],o).onfinish=done},950)}
+ play(document.getElementById('splash'))})();
 </script>
 <script src="supabase.js"></script>
 <script>
