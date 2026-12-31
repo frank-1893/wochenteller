@@ -266,6 +266,11 @@ div.pc.rcard{display:block;padding:14px 16px;box-shadow:inset 0 0 0 2px var(--ac
 .empty2{display:grid;justify-items:center;text-align:center;gap:14px;padding:48px 8px 0}.empty2 p{margin:0;font-size:20px;font-weight:700}.empty2 .pb{width:100%;max-width:340px}.empty2 small{color:var(--sec);font-size:14px;max-width:280px}
 .rbar{display:flex;align-items:center;gap:6px;background:var(--grp);border-radius:16px;padding:8px 8px 8px 16px;margin-bottom:12px}.rbar span{flex:1;font-size:15px}
 .rbar button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.rbar button.dn{color:#b34d00;background:color-mix(in srgb,#b34d00 12%,transparent)}.rbar button:last-child{background:none;color:var(--sec)}
+.rbtn.mk.on{color:#2f7a45}.rbtn.mk.on .ico{fill:currentColor}
+.mkb{background:var(--grp);border-radius:20px;padding:14px 14px 6px;margin:0 0 20px}.mkb h2{display:flex;align-items:center;gap:7px;margin:0 0 4px;font-size:17px}.mkb h2 .ico{width:19px;height:19px;fill:currentColor;color:var(--acc)}.mkb p{margin:4px 0 10px;color:var(--sec);font-size:15px;line-height:1.4}
+.mkr{display:flex;align-items:center;gap:8px;min-height:60px}.mkr+.mkr{border-top:1px solid var(--sep)}.mko{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 0;background:none;border:0;color:inherit;font:inherit}.mko .t{line-height:1.3}
+.mka{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--fill);color:var(--acc);display:grid;place-items:center}.mkp{flex:none;display:flex;align-items:center;gap:4px;color:var(--sec);font-size:13px}.mkp .ico{width:15px;height:15px}
+.arh{font-size:13px;font-weight:600;color:var(--sec);padding:12px 4px 2px}
 .rtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 24px}
 .rtiles .tile{height:74px;padding:6px 2px;border-radius:16px;gap:2px;border:2px solid transparent}.rtiles .tile span{font-size:12px}
 .rtiles .tile.on{border-color:var(--ink)}
@@ -456,6 +461,7 @@ ideen:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h7M9 14h7M9 18h4"/>',
 einkauf:'<path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
 verlauf:'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5M12 8v4l3 2"/>',
 einstellungen:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+merk:'<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.200L6 20V5a1 1 0 0 1 1-1z"/>',
 star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
 check:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
 up:'<path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/>',
@@ -862,7 +868,7 @@ const isOld=w=>(w.keep||w.start)<=addDays(ymd(today()),-7);
 let planTarget=null,fixRecs=[];
 function cookedSet(){const a=activePlan(),s=new Set();weeksArr().forEach(w=>(w.gerichte||[]).forEach(g=>{if(g.gekocht||w!==a)s.add(norm(g.r?.name))}));return s}
 const fridgeWords=t=>norm(t).split(/[\s,;]+/).filter(w=>w.length>=3);
-function baseScore(i,fw,rt){let s=(noteOf(i,i.id)||6)/10*3+(i.fav?1.5:0)+(rt[norm(i.name)]?.s||0);
+function baseScore(i,fw,rt){let s=(noteOf(i,i.id)||6)/10*3+(i.fav?1.5:0)+(i.merk?2:0)+(rt[norm(i.name)]?.s||0);
  if(fw.length){const txt=norm(i.name+' '+(i.zutaten||[]).map(z=>z.name).join(' '));s+=fw.filter(w=>txt.includes(w)).length*3}
  return s+Math.random()*1.5}
 function fitScore(r,chosen){let p=0;const K={},P={};chosen.forEach(c=>{K[c.kohlenhydratbasis]=(K[c.kohlenhydratbasis]||0)+1;P[c.protein]=(P[c.protein]||0)+1});
@@ -900,7 +906,9 @@ const face=(n,z=40)=>{const[c,m]=FACE[n];return`<svg class="fc" viewBox="0 0 40 
 const faceBlank=z=>`<svg class="fc no" viewBox="0 0 40 40" width="${z}" height="${z}" aria-hidden="true"><circle cx="20" cy="20" r="17.500"/><path d="M13 24q7 6 14 0M14.500 16v1.500M25.500 16v1.500"/></svg>`;
 const faceRow=sel=>`<div class="faces" role="group" aria-label="Wie hat es geschmeckt?">${[1,2,3,4,5].map(n=>`<button data-a="face" data-v="${n}" aria-label="${FACE[n][2]}" aria-pressed="${sel===n}" class="${sel?(sel===n?'on':'off'):''}">${face(n,44)}</button>`).join('')}</div>`;
 const rating=(id,i)=>doneCtx&&doneCtx.id===id&&doneCtx.i===i;
-function markDone(id,i){const u=weekUndo(),x=clone(S.weeks[id]);x.gerichte[i].gekocht=ymd(today());putWeek(x);doneCtx={id,i,fresh:true};if(document.body.classList.contains('open'))closeSheet();if(view!=='woche'){view='woche';location.hash='woche'}render();toast('Gekocht',()=>{doneCtx=null;u()})}
+const merkL=()=>Object.values(S.ideas).filter(i=>i.merk).sort((a,b)=>b.merk-a.merk);
+function setMerk(id,v){const o=S.ideas[id]&&clone(S.ideas[id]);if(!o)return;if(v)o.merk=v;else delete o.merk;putIdea(o)}
+function markDone(id,i){const wu=weekUndo(),x=clone(S.weeks[id]),dg=x.gerichte[i],mi=merkL().find(m=>m.id===dg.ideeId||norm(m.name)===norm(dg.r?.name)),mv=mi?.merk,u=()=>{wu();if(mi)setMerk(mi.id,mv)};if(mi)setMerk(mi.id,0);x.gerichte[i].gekocht=ymd(today());putWeek(x);doneCtx={id,i,fresh:true};if(document.body.classList.contains('open'))closeSheet();if(view!=='woche'){view='woche';location.hash='woche'}render();toast('Gekocht',()=>{doneCtx=null;u()})}
 function setFace(n){const c=doneCtx;if(!c||!S.weeks[c.id]?.gerichte[c.i])return;const x=clone(S.weeks[c.id]),g=x.gerichte[c.i],same=faceOf(g.bew)===n&&!c.fresh;g.bew=g.bew||{};delete g.bew.d;if(same)delete g.bew.s;else g.bew.s=n;putWeek(x);
  const id=g.ideeId&&S.ideas[g.ideeId]?g.ideeId:Object.values(S.ideas).find(i=>norm(i.name)===norm(g.r?.name))?.id,o=id&&clone(S.ideas[id]),f=faceFor(g.r?.name);
  if(o){if(f===5&&!o.fav){o.fav=true;o.favR=true;putIdea(o)}else if(f!==5&&o.favR){o.fav=false;delete o.favR;putIdea(o)}}
@@ -939,7 +947,7 @@ let addOpen=false;
 function addBox(){return`<div class="addc" id="addc"><form id="maf" class="addf">${ico('search')}<input id="ma" placeholder="Gericht suchen" aria-label="Gericht suchen oder eintragen" enterkeyhint="done" autocomplete="off"><button type="button" class="addx" data-a="addx">Abbrechen</button></form><div id="mares">${addRes('')}</div></div>`}
 function addRes(q){const a=shownWeek(),inP=new Set((a?.gerichte||[]).filter(g=>!g.gekocht).map(g=>norm(g.r?.name))),nq=norm(q).trim();
  const row=(art_,t,sub,attrs)=>`<button class="ar" ${attrs}><span class="ari">${art_}</span><span class="art_">${t}${sub?`<small>${sub}</small>`:''}</span></button>`;
- if(!nq)return row(`<span class="arx">${ico('shuffle')}</span>`,'Vorschlag der App','Passt zur Balance der Woche','data-a="more"');
+ if(!nq){const ml=merkL().filter(i=>!inP.has(norm(i.name)));return row(`<span class="arx">${ico('shuffle')}</span>`,'Vorschlag der App','Passt zur Balance der Woche','data-a="more"')+(ml.length?`<div class="arh">Will ich kochen</div>`+ml.map(i=>row(art(artFor(i),30),esc(i.name),i.aktive_zeit_min?i.aktive_zeit_min+' Min':'',`data-a="mapick" data-id="${esc(i.id)}"`)).join(''):'')}
  const ws=nq.split(/\s+/);const hits=Object.values(S.ideas).filter(i=>{const n=norm(i.name);return ws.every(w=>n.includes(w))&&!inP.has(n)}).sort((x,y)=>(noteOf(y,y.id)||0)-(noteOf(x,x.id)||0)).slice(0,5);
  let h=hits.map(i=>{const nt=noteOf(i,i.id);return row(art(artFor(i),30),esc(i.name),[nt?'Note '+nt:'',hasRecipe(i)?'':'ohne Rezept'].filter(Boolean).join(' · '),`data-a="mapick" data-id="${esc(i.id)}"`)}).join('');
  if(!Object.values(S.ideas).some(i=>norm(i.name)===nq))h+=row(`<span class="arx">${ico('plus')}</span>`,`„${esc(q.trim())}“ eintragen`,'Ohne Rezept, nur als Name','data-a="maok"');
@@ -1126,10 +1134,13 @@ function ideaRows(){const q=norm(iq);
  const RT=ratings(),row=i=>{const fc=RT[norm(i.name)]?.f,k=artFor(i),st=[lastAdded.includes(i.id)?'Neu':'',hasRecipe(i)?'':i.ohneRezept?'ohne Rezept':'nur Name',lockedFor(i)?'kürzlich gekocht':''].filter(Boolean).join(' · ');
   return`<button class="c ri" data-a="openi" data-id="${esc(i.id)}"><span class="rii" style="--t:${ART[k][0]}">${art(k,32)}</span><span class="t">${esc(i.name)}${st?`<span class="s">${esc(st)}</span>`:''}</span>${i.fav?'<span class="rst" aria-label="Favorit">★</span>':''}${fc?face(fc,24):''}${scB(noteOf(i,i.id))}</button>`};
  return GRUPPEN.map(([t,ks])=>{const l=all.filter(i=>ks.includes(artFor(i))).sort(srt);return l.length?`<div class="sec"><div class="gh rgh">${esc(t)}<span>${l.length}</span></div><div class="grp">${l.map(row).join('')}</div></div>`:''}).join('')}
+function merkBox(){if(ifil||iq)return'';const l=merkL(),inP=new Set((activePlan()?.gerichte||[]).filter(g=>!g.gekocht).map(g=>norm(g.r?.name)));
+ return`<section class="mkb"><h2>${ico('merk')}Will ich kochen</h2>${l.length?l.map(i=>{const k=artFor(i),p=inP.has(norm(i.name));return`<div class="mkr"><button class="mko" data-a="openi" data-id="${esc(i.id)}"><span class="rii" style="--t:${ART[k][0]}">${art(k,32)}</span><span class="t">${esc(i.name)}</span></button>${p?`<span class="mkp">${ico('check')}geplant</span>`:`<button class="mka" data-a="merkplan" data-id="${esc(i.id)}" aria-label="${esc(i.name)} einplanen">${ico('plus')}</button>`}</div>`}).join(''):'<p>Tippe in einem Rezept oben auf das Lesezeichen. Dann steht es hier bereit.</p>'}</section>`}
 function vIdeen(){if(busy&&busy.where==='ideen')return lt('Rezepte')+thinking(busy.text);
  const all=Object.values(S.ideas);
  return lt('Rezepte',all.length+' Gerichte',`<button class="addb" data-a="imenu" aria-label="Rezept hinzufügen">${ico('plus')}</button>`)+
  `<label class="srch">${ico('search')}<input type="search" id="iq" placeholder="Gericht oder Zutat" value="${esc(iq)}" aria-label="Ideen durchsuchen"></label>`+
+ `<div id="mkb">${merkBox()}</div>`+
  `<div class="rtiles" role="group" aria-label="Filter">${RTILES.map(([k,l,a])=>`<button class="tile${ifil===k?' on':''}" data-a="ifil" data-v="${k}" aria-pressed="${ifil===k}" style="--t:${ART[a][0]}">${art(a,34)}<span>${l}</span></button>`).join('')}</div>`+
  `<div id="ilist">${ideaRows()}</div>`}
 
@@ -1196,7 +1207,7 @@ function recSheet(r,c){const w=c.kind==='week'?S.weeks[c.id]:null,g=w?.gerichte[
  const key=c.kind+c.id+(c.i??'');if(key!==recKey){recKey=key;recTab='zut';sendIntro=introFor(r,!!w&&!c.hist);ingDone=new Set();recMenu=false}
  const k=artFor(r),n=noteOf(r,idea?idea.id:g?.ideeId),rec=hasRecipe(r),nu=rec?nutrOf(r):null,bz=busy&&busy.where==='sheet';
  const live=w&&!c.hist&&!g.gekocht,inP=idea&&(activePlan()?.gerichte||[]).some(x=>!x.gekocht&&x.ideeId===idea.id);
- let h=`<div class="rp"><div class="rhero" style="--t:${ART[k][0]}"><div class="rtop"><button class="rbtn" data-a="close" aria-label="Zurück">${ico('back')}</button><span style="display:flex;gap:10px">${idea?`<button class="rbtn${idea.fav?' fav':''}" data-a="fav" aria-pressed="${!!idea.fav}" aria-label="Favorit">${idea.fav?'★':'☆'}</button>`:''}<button class="rbtn" data-a="rmenu" aria-label="Mehr" aria-expanded="${recMenu}">${ico('more')}</button></span></div>${art(k,150)}</div><div class="rbody">`;
+ let h=`<div class="rp"><div class="rhero" style="--t:${ART[k][0]}"><div class="rtop"><button class="rbtn" data-a="close" aria-label="Zurück">${ico('back')}</button><span style="display:flex;gap:10px">${idea?`<button class="rbtn mk${idea.merk?' on':''}" data-a="merk" aria-pressed="${!!idea.merk}" aria-label="Will ich kochen">${ico('merk')}</button><button class="rbtn${idea.fav?' fav':''}" data-a="fav" aria-pressed="${!!idea.fav}" aria-label="Favorit">${idea.fav?'★':'☆'}</button>`:''}<button class="rbtn" data-a="rmenu" aria-label="Mehr" aria-expanded="${recMenu}">${ico('more')}</button></span></div>${art(k,150)}</div><div class="rbody">`;
  h+=`<h1 class="rt">${esc(r.name)}</h1>${tags(r,g?.src)?`<div style="margin-top:8px">${tags(r,g?.src)}</div>`:''}`;
  const ch=[r.aktive_zeit_min?`<span class="rch">${ico('clock')}${esc(r.aktive_zeit_min)} Min</span>`:'',n?`<span class="rch n ${n>=8?'g':n>=6?'m':'l'}">Note ${n}</span>`:'',r.kohlenhydratbasis&&r.kohlenhydratbasis!=='ohne'?`<span class="rch">${esc(r.kohlenhydratbasis)}</span>`:'',faceFor(r.name)?`<span class="rch fch" role="img" aria-label="Geschmack: ${FACE[faceFor(r.name)][2]}">${face(faceFor(r.name),26)}</span>`:''].filter(Boolean);
  if(ch.length)h+=`<div class="rchs">${ch.join('')}</div>`;
@@ -1407,6 +1418,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   tim[i]=setInterval(()=>{const left=Math.max(0,Math.round((end-Date.now())/1000));const el=$('#t'+i);if(!el)return;el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(tim[i]);delete tim[i];b.textContent='Fertig';beep()}},500);break}
  case'norec':recMenu=false;{const o=clone(S.ideas[cur.id]);o.ohneRezept=!o.ohneRezept;putIdea(o);showRec();dirty=true;break}
  case'eintopf':recMenu=false;{const o=clone(S.ideas[cur.id]);o.ein_topf=!isEinTopf(o);putIdea(o);showRec();dirty=true;break}
+ case'merk':{const on=!S.ideas[cur.id].merk;setMerk(cur.id,on?Date.now():0);showRec();dirty=true;toast(on?'Steht auf „Will ich kochen“':'Von der Liste genommen');break}
+ case'merkplan':einplanen(S.ideas[ds.id]);render();toast('Eingeplant');break;
  case'fav':{const o=clone(S.ideas[cur.id]);o.fav=!o.fav;putIdea(o);showRec();dirty=true;break}
  case'free':{const o=clone(S.ideas[cur.id]);o.freigabe=true;putIdea(o);showRec();dirty=true;break}
  case'edit':recMenu=false;openSheet(editSheet(S.ideas[cur.id]));break;
@@ -1465,7 +1478,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='rf'){rq=($('#rqi')?.value||'').trim();rres=null;$('#rqi')?.blur();render();return}
  if(f.id==='exf'){const v=$('#ex').value.trim();if(!v)return;const x=clone(shopWeek());x.extra=x.extra||[];x.extra.push(v);putWeek(x);render();setTimeout(()=>$('#ex')?.focus());return}
  if(f.id==='subf'){const inp=f.querySelector('input');const v=inp.value.trim();if(v&&!S.settings[sub].includes(v)){S.settings[sub].push(v);putSettings()}subSheet(sub);dirty=true;setTimeout(()=>$('#subf input')?.focus())}});
-document.addEventListener('input',e=>{if(e.target.id==='ma'){const r=$('#mares');if(r)r.innerHTML=addRes(e.target.value);return}if(e.target.id==='iq'){iq=e.target.value;$('#ilist').innerHTML=ideaRows()}});
+document.addEventListener('input',e=>{if(e.target.id==='ma'){const r=$('#mares');if(r)r.innerHTML=addRes(e.target.value);return}if(e.target.id==='iq'){iq=e.target.value;$('#ilist').innerHTML=ideaRows();const m=$('#mkb');if(m)m.innerHTML=merkBox()}});
 document.addEventListener('change',e=>{const t=e.target;const s=S.settings;
  if(t.classList.contains('rule')){s.regeln[+t.dataset.i]=t.value.trim();putSettings();dirty=true}
  else if(t.classList.contains('gname')){s.geraete[+t.dataset.i].name=t.value.trim();putSettings();dirty=true}
